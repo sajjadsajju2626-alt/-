@@ -392,10 +392,13 @@ test('After Prayer Adhkar cards have distinct itemNumbers, unique audio segment 
   assert.equal(card4.audioStartTime, 2.8);
   assert.equal(card4.audioEndTime, 4.3);
 
-  // Preserve Morning, Evening, and Sleep audio paths
-  assert.ok(MORNING_ADHKAR.filter((i: any) => i.audioUrl || (i.audioUrls && i.audioUrls.length > 0)).length >= 23, 'Morning Adhkar audio paths preserved');
-  assert.ok(EVENING_ADHKAR.filter((i: any) => i.audioUrl || (i.audioUrls && i.audioUrls.length > 0)).length >= 23, 'Evening Adhkar audio paths preserved');
+  // Preserve Morning, Evening, Sleep, and Daily 100x audio paths
+  const DAILY_100: any[] = data.daily100 || [];
+  assert.ok(MORNING_ADHKAR.filter((i: any) => i.audioUrl || (i.audioUrls && i.audioUrls.length > 0)).length >= 21, 'Morning Adhkar audio paths preserved');
+  assert.ok(EVENING_ADHKAR.filter((i: any) => i.audioUrl || (i.audioUrls && i.audioUrls.length > 0)).length >= 20, 'Evening Adhkar audio paths preserved');
   assert.ok(SLEEP_ADHKAR.every((i: any) => i.audioUrl || (i.audioUrls && i.audioUrls.length > 0)), 'Sleep Adhkar audio paths preserved');
+  assert.equal(DAILY_100.length, 3, 'Daily 100x Adhkar must contain 3 items');
+  assert.ok(DAILY_100.every((i: any) => i.audioUrl), 'Daily 100x Adhkar audio paths preserved');
 
   // Verify standalone HTML includes segment seeking, playItem(cardId), playDhikrAudio(indexOrId), and Autoplay All vs single-item separation
   const html = fs.readFileSync(path.resolve(process.cwd(), 'index.html'), 'utf8');
@@ -656,4 +659,45 @@ test('index.html includes House in Jannah Rawatib progress indicator and Safar &
   assert.ok(html.includes('യാത്രയിൽ ഒഴിവാക്കപ്പെട്ടത് (Sunnah waived in travel)'), 'Must tag Rawatib card in Safar mode');
   assert.ok(html.includes('ഉദ്ർ (Exempted)'), 'Must tag prayer cards as exempted in Udhr mode');
 });
+
+test('Morning and Evening Adhkar exclude 100-count items and surface them in the dedicated Recite Anytime Today (100x) section with Thasbeeh sync', async () => {
+  const { getEmbeddedAdhkarData } = await import('./single-file-generator.ts');
+  const data = getEmbeddedAdhkarData();
+  const morning: any[] = data.morning || [];
+  const evening: any[] = data.evening || [];
+  const daily100: any[] = data.daily100 || [];
+
+  // 1. Strict Morning and Evening checklists contain zero 100-count dhikr items
+  assert.equal(morning.filter((i: any) => Number(i.target) >= 100).length, 0, 'Morning checklist must not contain 100-count adhkar');
+  assert.equal(evening.filter((i: any) => Number(i.target) >= 100).length, 0, 'Evening checklist must not contain 100-count adhkar');
+  assert.equal(morning.length, 23, 'Morning checklist must have 23 fast items');
+  assert.equal(evening.length, 22, 'Evening checklist must have 22 fast items');
+
+  // 2. Daily 100x collection holds the 3 moved dhikrs with Arabic, Malayalam meaning, and virtue (ഫദ്ൽ)
+  assert.deepEqual(
+    daily100.map((i: any) => i.id),
+    ['d100-subhanallah', 'd100-tahlil', 'd100-istighfar'],
+    'daily100 must include Subhanallah wa bihamdihi, Tahlil, and Istighfar'
+  );
+  for (const item of daily100) {
+    assert.equal(item.target, 100, `daily100 item ${item.id} must have target 100`);
+    assert.ok(item.arabic && item.arabic.length > 5, `daily100 item ${item.id} must include Arabic text`);
+    assert.ok(item.malayalamTranslation && item.malayalamTranslation.length > 5, `daily100 item ${item.id} must include Malayalam meaning`);
+    assert.ok(item.malayalamVirtue && item.malayalamVirtue.length > 5, `daily100 item ${item.id} must include Malayalam virtue`);
+  }
+
+  // 3. Dedicated UI section and bidirectional Thasbeeh sync in index.html
+  const html = generateSingleFileHtml();
+  assert.ok(html.includes('id="reciteLater100Section"'), 'Must render dedicated #reciteLater100Section');
+  assert.ok(html.includes('പിന്നീട് ചൊല്ലാൻ • Recite Anytime Today (100x)'), 'Must include exact section title');
+  assert.ok(html.includes('Pending / പിന്നീട് ചൊല്ലാം') && html.includes('Completed ✓'), 'Must include Pending and Completed status badges');
+  assert.ok(html.includes('തസ്ബീഹിൽ എണ്ണുക • Count in Thasbeeh'), 'Must include Count in Thasbeeh button');
+  assert.ok(
+    html.includes('function openDaily100InTasbih(') &&
+      html.includes('function syncLinkedDaily100FromTasbih(') &&
+      html.includes('id="tasbihLinkedBanner"'),
+    'Must include bidirectional Thasbeeh linking and live sync banner'
+  );
+});
+
 
