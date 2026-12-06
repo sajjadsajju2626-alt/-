@@ -700,4 +700,46 @@ test('Morning and Evening Adhkar exclude 100-count items and surface them in the
   );
 });
 
+test('Evening Adhkar use dedicated Evening audio sources with zero Morning track overlap and dynamic TTS reads displayed card text', async () => {
+  const { getEmbeddedAdhkarData } = await import('./single-file-generator.ts');
+  const data = getEmbeddedAdhkarData();
+  const morning: any[] = data.morning || [];
+  const evening: any[] = data.evening || [];
+
+  const morningNonQuranicAudioUrls = new Set(
+    morning
+      .filter((i: any) => !i.isQuranic && i.audioUrl)
+      .map((i: any) => i.audioUrl)
+  );
+
+  // Every non-Quranic Evening Adhkar with audioUrl must NOT share any Morning track URL
+  const eveningNonQuranicWithAudio = evening.filter((i: any) => !i.isQuranic && i.audioUrl);
+  assert.ok(eveningNonQuranicWithAudio.length >= 14, 'Evening non-Quranic Adhkar must have dedicated audio tracks');
+  for (const item of eveningNonQuranicWithAudio) {
+    assert.equal(
+      morningNonQuranicAudioUrls.has(item.audioUrl),
+      false,
+      `Evening item ${item.id} must not share Morning audio track ${item.audioUrl}`
+    );
+  }
+
+  // Verify the three critical Evening wording tracks use dedicated Evening tracks (not 77/78/81 Morning tracks)
+  const e10 = evening.find((i: any) => i.id === 'e-10');
+  const e11 = evening.find((i: any) => i.id === 'e-11');
+  const e12 = evening.find((i: any) => i.id === 'e-12');
+  assert.ok(e10 && e10.audioUrl.includes('azkar-almasaa_202601') && !e10.audioUrl.includes('/77.mp3'), 'e-10 (Amsayna wa amsal-mulku lillah) must use Evening audio');
+  assert.ok(e11 && e11.audioUrl.includes('azkar-almasaa_202601') && !e11.audioUrl.includes('/78.mp3'), 'e-11 (Allahumma bika amsayna) must use Evening audio');
+  assert.ok(e12 && e12.audioUrl.includes('azkar-almasaa_202601') && !e12.audioUrl.includes('/81.mp3'), 'e-12 (Allahumma ma amsa bi) must use Evening audio');
+
+  // Verify dynamic TTS reads displayed card text and preserves Calm Natural Dua Voice UI
+  const html = generateSingleFileHtml();
+  assert.ok(html.includes('data-adhkar-arabic="true"'), 'Cards must mark displayed Arabic text for dynamic TTS');
+  assert.ok(
+    html.includes('displayedArabicText || item.arabicText || item.arabic'),
+    'playItemAudio must pass displayed card Arabic text or item.arabicText to SpeechSynthesis'
+  );
+  assert.ok(html.includes('Calm Natural Dua Voice (ദിക്റുകൾ)'), 'Must preserve Calm Natural Dua Voice player UI');
+});
+
+
 
