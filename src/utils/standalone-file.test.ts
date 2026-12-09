@@ -741,5 +741,34 @@ test('Evening Adhkar use dedicated Evening audio sources with zero Morning track
   assert.ok(html.includes('Calm Natural Dua Voice (ദിക്റുകൾ)'), 'Must preserve Calm Natural Dua Voice player UI');
 });
 
+test('index.html uses compact non-sticky mobile header, edge-to-edge px-2 mobile containers, p-3.5 cards, and max-w-2xl desktop balance', () => {
+  const html = generateSingleFileHtml();
+
+  // 1. Compact mobile header: scrolls away naturally on mobile (relative md:sticky), smaller 1.75rem Arabic title, slim h-1.5 progress bar
+  assert.ok(
+    html.includes('class="relative md:sticky md:top-0 z-30'),
+    'Header must scroll away naturally on mobile and stay sticky only on md:+'
+  );
+  assert.ok(
+    html.includes('font-size: 1.75rem;') && html.includes('@media (min-width: 640px)'),
+    'Arabic logo must be compact (1.75rem) on mobile and expand cleanly on sm:+'
+  );
+  assert.ok(
+    html.includes('w-full bg-emerald-950/50 h-1.5 rounded-full overflow-hidden'),
+    'Header progress bar must use slim h-1.5 track'
+  );
+
+  // 2. Edge-to-edge mobile main container & compact card padding while keeping max-w-2xl mx-auto desktop balance
+  assert.ok(
+    html.includes('class="flex-1 max-w-2xl w-full mx-auto px-2 sm:px-4 md:px-6 py-2.5 sm:py-4 md:py-5 space-y-2.5 sm:space-y-4"'),
+    'Main container must use px-2 on mobile and max-w-2xl mx-auto with md:px-6 on larger screens'
+  );
+  assert.ok(
+    html.includes('rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border transition-all duration-200 shadow-xs space-y-2 sm:space-y-3 card-surface'),
+    'Dhikr cards must use compact p-3.5 and tight spacing on mobile with balanced sm:p-5 on larger screens'
+  );
+});
+
+
 
 
