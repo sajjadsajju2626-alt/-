@@ -779,6 +779,59 @@ test('index.html uses unconditional sticky top-0 z-50 mobile header, overflow-x:
   );
 });
 
+test('index.html supports single-file native PWA installation with inline Data URI manifest, canvas 192/512 PNG icons, Blob SW, and Install App UI', () => {
+  const html = generateSingleFileHtml();
+
+  // 1. Embedded Inline Web App Manifest Data URI + offscreen canvas PNG icons
+  assert.ok(
+    html.includes("name: 'Mudawamah - مُدَاوَمَة'") &&
+      html.includes("short_name: 'Mudawamah'") &&
+      html.includes('start_url: window.location.href') &&
+      html.includes("display: 'standalone'") &&
+      html.includes("background_color: '#064e3b'") &&
+      html.includes("theme_color: '#064e3b'"),
+    'Must dynamically generate complete Web App Manifest JSON with required fields'
+  );
+  assert.ok(
+    html.includes("'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(manifestObj))"),
+    'Must inject manifest as data:application/manifest+json Data URI into <head>'
+  );
+  assert.ok(
+    html.includes("document.createElement('canvas')") &&
+      html.includes('createCanvasPwaIcon(192, false)') &&
+      html.includes('createCanvasPwaIcon(512, false)') &&
+      html.includes('createCanvasPwaIcon(512, true)') &&
+      html.includes("ctx.fillText('مُدَاوَمَة'") &&
+      html.includes("canvas.toDataURL('image/png')"),
+    'Must dynamically generate 192x192 and 512x512 (any + maskable) PNG icons via offscreen canvas'
+  );
+
+  // 2. Inline Blob Service Worker & resilient single-file caching
+  assert.ok(
+    html.includes('Promise.allSettled(') &&
+      html.includes("new Blob([swCode], { type: 'application/javascript' })") &&
+      html.includes("self.addEventListener('fetch'"),
+    'Must register Service Worker with Blob fallback, resilient caching, and fetch handler'
+  );
+
+  // 3. In-app Install App button in header & settings + beforeinstallprompt + standalone/iOS handling
+  assert.ok(
+    html.includes('id="headerPwaInstallBtn"') &&
+      html.includes('<span>📲</span>') &&
+      html.includes('<span>Install App</span>') &&
+      html.includes('id="pwaInstallBtn"'),
+    'Must include Install App button in header and settings modal'
+  );
+  assert.ok(
+    html.includes("window.addEventListener('beforeinstallprompt'") &&
+      html.includes("deferredPwaPrompt['prompt']()") &&
+      html.includes('(display-mode: standalone)') &&
+      html.includes('id="iosPwaInstallModal"'),
+    'Must wire beforeinstallprompt, suppress when standalone, and provide iOS Safari install guide'
+  );
+});
+
+
 
 
 

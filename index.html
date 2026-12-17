@@ -12,10 +12,133 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Daily Adhkar">
+  <meta name="apple-mobile-web-app-title" content="Mudawamah">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" href="./icon.png">
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='128' fill='%23064e3b'/%3E%3Cpath d='M 280 140 A 120 120 0 1 0 380 340 A 100 100 0 1 1 280 140 Z' fill='%23ffffff'/%3E%3C/svg%3E">
+  <script>
+    (function() {
+      function createCanvasPwaIcon(size, isMaskable) {
+        try {
+          var canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          var ctx = canvas.getContext('2d');
+          if (!ctx) return '';
+
+          var grad = ctx.createRadialGradient(size * 0.5, size * 0.42, size * 0.08, size * 0.5, size * 0.5, size * 0.72);
+          grad.addColorStop(0, '#0d5c3a');
+          grad.addColorStop(1, '#064e3b');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, size, size);
+
+          if (!isMaskable) {
+            ctx.strokeStyle = 'rgba(251, 191, 36, 0.38)';
+            ctx.lineWidth = Math.max(2, size * 0.024);
+            var pad = size * 0.075;
+            var r = size * 0.18;
+            ctx.beginPath();
+            if (typeof ctx.roundRect === 'function') {
+              ctx.roundRect(pad, pad, size - pad * 2, size - pad * 2, r);
+            } else {
+              ctx.rect(pad, pad, size - pad * 2, size - pad * 2);
+            }
+            ctx.stroke();
+          }
+
+          // Subtle gold vector crescent above calligraphy
+          var cx = size * 0.5;
+          var cy = size * (isMaskable ? 0.34 : 0.31);
+          var cr = size * (isMaskable ? 0.058 : 0.068);
+          ctx.save();
+          ctx.fillStyle = '#fde68a';
+          ctx.beginPath();
+          ctx.arc(cx, cy, cr, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#09553a';
+          ctx.beginPath();
+          ctx.arc(cx + cr * 0.38, cy - cr * 0.18, cr * 0.85, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          // Centered white Arabic title "مُدَاوَمَة"
+          var fontScale = isMaskable ? 0.19 : 0.235;
+          ctx.fillStyle = '#ffffff';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.direction = 'rtl';
+          ctx.font = '700 ' + Math.round(size * fontScale) + 'px "Scheherazade New", "Amiri", "Traditional Arabic", serif';
+          ctx.shadowColor = 'rgba(0, 0, 0, 0.28)';
+          ctx.shadowBlur = Math.max(2, size * 0.03);
+          ctx.fillText('مُدَاوَمَة', size * 0.5, size * (isMaskable ? 0.57 : 0.56));
+
+          return canvas.toDataURL('image/png');
+        } catch (e) {
+          return '';
+        }
+      }
+
+      window.__injectMudawamaPwaManifest = function() {
+        try {
+          if (typeof document === 'undefined' || !document.head) return;
+          var icon192 = createCanvasPwaIcon(192, false);
+          var icon512 = createCanvasPwaIcon(512, false);
+          var maskable512 = createCanvasPwaIcon(512, true);
+          if (!icon192 || !icon512) return;
+
+          var baseScope = './';
+          try {
+            baseScope = new URL('./', window.location.href).href;
+          } catch (err) {}
+
+          var manifestObj = {
+            id: window.location.pathname || './',
+            name: 'Mudawamah - مُدَاوَمَة',
+            short_name: 'Mudawamah',
+            description: 'Authentic daily morning and evening adhkar, prayers, Qada tracker, and digital tasbih.',
+            start_url: window.location.href,
+            scope: baseScope,
+            display: 'standalone',
+            background_color: '#064e3b',
+            theme_color: '#064e3b',
+            orientation: 'portrait-primary',
+            icons: [
+              { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any' },
+              { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any' },
+              { src: maskable512 || icon512, sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+            ]
+          };
+
+          var manifestUri = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(manifestObj));
+          var existingManifest = document.querySelector('link[rel="manifest"]');
+          var nextManifest = document.createElement('link');
+          nextManifest.rel = 'manifest';
+          nextManifest.id = 'embeddedPwaManifest';
+          nextManifest.href = manifestUri;
+          if (existingManifest && existingManifest.parentNode) {
+            existingManifest.parentNode.replaceChild(nextManifest, existingManifest);
+          } else {
+            document.head.appendChild(nextManifest);
+          }
+
+          var favIcon = document.querySelector('link[rel="icon"]');
+          if (favIcon) favIcon.href = icon192;
+          var appleIcon = document.querySelector('link[rel="apple-touch-icon"]');
+          if (appleIcon) appleIcon.href = icon192;
+        } catch (err) {}
+      };
+
+      window.__mudawamaBeforeInstallFired = false;
+      window.__injectMudawamaPwaManifest();
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(function() {
+          if (!window.__mudawamaBeforeInstallFired) {
+            window.__injectMudawamaPwaManifest();
+          }
+        }).catch(function() {});
+      }
+    })();
+  </script>
   
   <!-- Preconnect to Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -353,6 +476,19 @@
             <span id="headerCategoryArabic" class="font-arabic text-xs sm:text-sm hidden sm:inline">أذكار الصباح</span>
           </span>
         </div>
+      </div>
+
+      <!-- Compact In-App PWA Install Button (Shown when installable or on iOS Safari) -->
+      <div id="headerPwaInstallWrap" class="hidden flex justify-center mt-1.5">
+        <button
+          type="button"
+          id="headerPwaInstallBtn"
+          data-testid="header-pwa-install-btn"
+          class="px-3 py-1 rounded-full bg-amber-400 hover:bg-amber-300 text-emerald-950 font-extrabold text-[11px] shadow-md border border-amber-200/70 flex items-center gap-1.5 cursor-pointer active:scale-95 transition-all"
+        >
+          <span>📲</span>
+          <span>Install App</span>
+        </button>
       </div>
 
       <!-- Progress Section inside Header -->
@@ -1650,7 +1786,7 @@
           <div id="pwaInstallContainer" class="hidden">
             <button type="button" id="pwaInstallBtn" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold flex items-center justify-center gap-2 cursor-pointer shadow-sm transition-colors">
               <span>📲</span>
-              <span class="font-malayalam">Install Offline App • ആപ്പ് ഇൻസ്റ്റാൾ ചെയ്യുക</span>
+              <span class="font-malayalam">Install App • ആപ്പ് ഇൻസ്റ്റാൾ ചെയ്യുക</span>
             </button>
           </div>
           <button id="modalDownloadBtn" class="w-full py-2.5 px-4 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-semibold flex items-center justify-center gap-2 cursor-pointer shadow-sm">
@@ -1667,6 +1803,23 @@
         </div>
 
       </div>
+    </div>
+  </div>
+
+  <!-- ================= IOS SAFARI INSTALL INSTRUCTIONS MODAL ================= -->
+  <div id="iosPwaInstallModal" class="hidden fixed inset-0 z-[70] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+    <div class="w-full max-w-sm bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-2xl border border-emerald-500/30 space-y-3.5 text-center card-surface">
+      <div class="text-3xl">📲</div>
+      <h3 class="text-base font-extrabold text-emerald-950 dark:text-emerald-200 font-malayalam">
+        Install Mudawamah • ആപ്പ് ഇൻസ്റ്റാൾ ചെയ്യുക
+      </h3>
+      <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed font-malayalam">
+        1. Safari-യിലെ <strong>Share (പങ്കിടുക)</strong> ബട്ടൺ ടാപ്പ് ചെയ്യുക.<br />
+        2. താഴേക്ക് സ്ക്രോൾ ചെയ്ത് <strong>"Add to Home Screen"</strong> തിരഞ്ഞെടുക്കുക.
+      </p>
+      <button type="button" id="closeIosPwaModalBtn" class="w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs cursor-pointer">
+        ശരി • Got It
+      </button>
     </div>
   </div>
 
@@ -7003,13 +7156,11 @@
           ensureBackgroundTicker();
           event.waitUntil(
             caches.open(CACHE_NAME).then((cache) => {
-              return cache.addAll([
-                './',
-                './index.html',
-                './manifest.json',
-                './icon.png'
-              ]).catch(function() {});
-            })
+              const coreAssets = ['./', './index.html', './manifest.json', './icon.png'];
+              return Promise.allSettled(
+                coreAssets.map((assetUrl) => cache.add(assetUrl).catch(function() {}))
+              );
+            }).catch(function() {})
           );
         });
 
@@ -7027,7 +7178,7 @@
                 return networkResponse;
               }).catch(() => {
                 if (event.request.mode === 'navigate') {
-                  return caches.match('./index.html') || caches.match('./');
+                  return caches.match('./index.html').then((cachedHtml) => cachedHtml || caches.match('./') || response);
                 }
                 return response;
               });
@@ -8280,36 +8431,73 @@
       let deferredPwaPrompt = null;
       const pwaInstallContainer = document.getElementById('pwaInstallContainer');
       const pwaInstallBtn = document.getElementById('pwaInstallBtn');
+      const headerPwaInstallWrap = document.getElementById('headerPwaInstallWrap');
+      const headerPwaInstallBtn = document.getElementById('headerPwaInstallBtn');
+      const iosPwaInstallModal = document.getElementById('iosPwaInstallModal');
+      const closeIosPwaModalBtn = document.getElementById('closeIosPwaModalBtn');
       const isStandalonePwa = typeof window !== 'undefined' && (
         (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
         window.navigator.standalone === true
       );
+      const isIOSDevice = typeof navigator !== 'undefined' && /iphone|ipad|ipod/i.test(navigator.userAgent || '');
+
+      function setPwaInstallButtonsVisible(visible) {
+        if (pwaInstallContainer) pwaInstallContainer.classList.toggle('hidden', !visible);
+        if (headerPwaInstallWrap) headerPwaInstallWrap.classList.toggle('hidden', !visible);
+      }
+
+      async function handlePwaInstallClick() {
+        if (deferredPwaPrompt) {
+          if (typeof deferredPwaPrompt['prompt'] === 'function') {
+            deferredPwaPrompt['prompt']();
+          }
+          try {
+            const choice = await deferredPwaPrompt.userChoice;
+            if (choice && choice.outcome === 'accepted') {
+              setPwaInstallButtonsVisible(false);
+            }
+          } catch (err) {}
+          deferredPwaPrompt = null;
+          return;
+        }
+        if (isIOSDevice && !isStandalonePwa && iosPwaInstallModal) {
+          iosPwaInstallModal.classList.remove('hidden');
+        }
+      }
+
+      if (closeIosPwaModalBtn && iosPwaInstallModal) {
+        closeIosPwaModalBtn.addEventListener('click', function() {
+          iosPwaInstallModal.classList.add('hidden');
+        });
+        iosPwaInstallModal.addEventListener('click', function(e) {
+          if (e.target === iosPwaInstallModal) {
+            iosPwaInstallModal.classList.add('hidden');
+          }
+        });
+      }
 
       if (!isStandalonePwa) {
+        if (isIOSDevice) {
+          setPwaInstallButtonsVisible(true);
+        }
         window.addEventListener('beforeinstallprompt', function(e) {
           e.preventDefault();
+          window.__mudawamaBeforeInstallFired = true;
           deferredPwaPrompt = e;
-          if (pwaInstallContainer) pwaInstallContainer.classList.remove('hidden');
+          setPwaInstallButtonsVisible(true);
         });
         window.addEventListener('appinstalled', function() {
           deferredPwaPrompt = null;
-          if (pwaInstallContainer) pwaInstallContainer.classList.add('hidden');
+          setPwaInstallButtonsVisible(false);
         });
         if (pwaInstallBtn) {
-          pwaInstallBtn.addEventListener('click', async function() {
-            if (!deferredPwaPrompt) return;
-            if (typeof deferredPwaPrompt['prompt'] === 'function') {
-              deferredPwaPrompt['prompt']();
-            }
-            try {
-              const choice = await deferredPwaPrompt.userChoice;
-              if (choice && choice.outcome === 'accepted') {
-                if (pwaInstallContainer) pwaInstallContainer.classList.add('hidden');
-              }
-            } catch (err) {}
-            deferredPwaPrompt = null;
-          });
+          pwaInstallBtn.addEventListener('click', handlePwaInstallClick);
         }
+        if (headerPwaInstallBtn) {
+          headerPwaInstallBtn.addEventListener('click', handlePwaInstallClick);
+        }
+      } else {
+        setPwaInstallButtonsVisible(false);
       }
 
       // ================= QADA & MUDD TRACKER ENGINE =================
