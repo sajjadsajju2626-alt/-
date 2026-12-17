@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="h-full">
+<html lang="en" class="overflow-x-clip">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -30,6 +30,9 @@
   </style>
 
   <style>
+    html, body {
+      overflow-x: clip;
+    }
     body, button, input, select, textarea {
       font-family: 'Plus Jakarta Sans', 'Noto Sans Malayalam', 'Scheherazade New', system-ui, -apple-system, sans-serif;
       -webkit-tap-highlight-color: transparent;
@@ -280,10 +283,10 @@
     }
   </style>
 </head>
-<body class="bg-[#f4f9f6] dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased min-h-full flex flex-col theme-transition pb-12 select-none" id="appBody">
+<body class="bg-[#f4f9f6] dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased min-h-screen overflow-x-clip flex flex-col theme-transition pb-12 select-none" id="appBody">
 
-  <!-- ================= TOP APP HEADER (Compact Mobile Header, Sticky on Tablet/Desktop) ================= -->
-  <header class="relative md:sticky md:top-0 z-30 bg-gradient-to-b from-[#064e3b] via-[#0d5c3a] to-[#115e59] dark:from-[#042f2e] dark:via-[#064e3b] dark:to-[#0d5c3a] text-white rounded-b-2xl md:rounded-b-[2rem] shadow-md md:shadow-lg border-b border-emerald-400/20 backdrop-blur-md">
+  <!-- ================= TOP APP HEADER (Sticky Emerald Header Across All Screens) ================= -->
+  <header class="sticky top-0 z-50 bg-[#064e3b] bg-gradient-to-b from-[#064e3b] via-[#0d5c3a] to-[#115e59] dark:from-[#042f2e] dark:via-[#064e3b] dark:to-[#0d5c3a] text-white rounded-b-3xl shadow-xl border-b border-emerald-400/20">
     <div class="max-w-2xl mx-auto px-2.5 sm:px-4 md:px-6 pt-2 pb-2.5 sm:pt-3 sm:pb-3.5 md:pt-3.5 md:pb-4">
       <div class="flex items-center justify-between gap-1.5 sm:gap-2 flex-nowrap">
         <!-- Left: Streak Badge + Safar/Udhr Mode Toggle Pill -->
@@ -367,7 +370,7 @@
   </header>
 
   <!-- ================= MAIN CONTAINER ================= -->
-  <main class="flex-1 max-w-2xl w-full mx-auto px-2 sm:px-4 md:px-6 py-2.5 sm:py-4 md:py-5 space-y-2.5 sm:space-y-4">
+  <main class="relative z-10 flex-1 max-w-2xl w-full mx-auto px-2 sm:px-4 md:px-6 py-2.5 sm:py-4 md:py-5 space-y-2.5 sm:space-y-4">
 
     <!-- ================= COMPACT MAIN VIEW PILL-SWITCHER (ദിനചര്യ | ഖളാഅ്) ================= -->
     <div id="mainViewSwitcher" role="tablist" aria-label="Main App Views" data-testid="main-view-switcher" class="grid grid-cols-2 gap-1 sm:gap-1.5 p-1 rounded-xl sm:rounded-2xl bg-emerald-950/[0.06] dark:bg-slate-900 border border-emerald-200/80 dark:border-slate-800 shadow-2xs">
@@ -1297,7 +1300,7 @@
   </main>
 
   <!-- ================= ADD CUSTOM TASK MODAL ================= -->
-  <div id="addTaskModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4">
+  <div id="addTaskModal" class="hidden fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4">
     <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border border-emerald-500/40 space-y-3">
       <div class="flex items-center justify-between">
         <h3 class="text-sm font-extrabold text-[#064e3b] dark:text-emerald-300 flex items-center gap-1.5">
@@ -1337,7 +1340,7 @@
   </div>
 
   <!-- ================= SETTINGS MODAL ================= -->
-  <div id="settingsModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4">
+  <div id="settingsModal" class="hidden fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4">
     <div class="w-full max-w-lg bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl max-h-[85vh] overflow-y-auto card-surface">
       <div class="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
         <h2 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
@@ -1668,7 +1671,7 @@
   </div>
 
   <!-- ================= OFFLINE STATUS INDICATOR BANNER ================= -->
-  <div id="offlineStatusBanner" data-testid="offline-status-banner" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md rounded-2xl bg-amber-600 dark:bg-amber-700 text-white px-4 py-2.5 shadow-xl border border-amber-300/50 flex items-center justify-between gap-2.5">
+  <div id="offlineStatusBanner" data-testid="offline-status-banner" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-[60] w-[92%] max-w-md rounded-2xl bg-amber-600 dark:bg-amber-700 text-white px-4 py-2.5 shadow-xl border border-amber-300/50 flex items-center justify-between gap-2.5">
     <div class="flex items-center gap-2 min-w-0">
       <span class="h-2.5 w-2.5 rounded-full bg-white animate-pulse shrink-0"></span>
       <span class="text-xs font-extrabold font-malayalam truncate">ഓഫ്‌ലൈൻ മോഡ് • Offline Mode — സമ്പൂർണ്ണമായി പ്രവർത്തിക്കുന്നു</span>
@@ -1677,7 +1680,7 @@
   </div>
 
   <!-- ================= IN-APP NOTIFICATION TOAST ================= -->
-  <div id="inAppNotificationToast" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md rounded-2xl bg-[#064e3b] text-white p-4 shadow-2xl border border-emerald-400/40 flex items-start justify-between gap-3">
+  <div id="inAppNotificationToast" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[60] w-[92%] max-w-md rounded-2xl bg-[#064e3b] text-white p-4 shadow-2xl border border-emerald-400/40 flex items-start justify-between gap-3">
     <div class="space-y-1 min-w-0">
       <div id="inAppToastTitle" class="text-xs sm:text-sm font-extrabold text-amber-300 font-malayalam">Daily Adhkar</div>
       <div id="inAppToastBody" class="text-xs text-emerald-50 font-malayalam leading-relaxed">രാവിലെത്തെ ദിക്റുകൾ ചൊല്ലാൻ സമയമായി 🌅</div>
@@ -1686,7 +1689,7 @@
   </div>
 
   <!-- ================= DUOLINGO-STYLE STREAK MODAL ================= -->
-  <div id="streakModal" data-testid="streak-modal" role="dialog" aria-modal="true" aria-labelledby="modalCurrentStreak" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/65 backdrop-blur-xs p-0 sm:p-4">
+  <div id="streakModal" data-testid="streak-modal" role="dialog" aria-modal="true" aria-labelledby="modalCurrentStreak" class="hidden fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/65 backdrop-blur-xs p-0 sm:p-4">
     <div class="relative w-full max-w-md bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl border border-emerald-500/30 dark:border-slate-800 text-center space-y-4 max-h-[92vh] overflow-y-auto card-surface">
       <button type="button" id="closeStreakModalTopBtn" aria-label="Close Streak Modal" class="absolute top-4 right-4 w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer font-bold">✕</button>
 
@@ -1762,7 +1765,7 @@
   </div>
 
   <!-- ================= BOXLESS FREE-FLOAT COMPLETION CELEBRATION OVERLAY ================= -->
-  <div id="completionOverlay" data-testid="completion-free-overlay" style="backdrop-filter: blur(5px) brightness(0.6); -webkit-backdrop-filter: blur(5px) brightness(0.6);" class="hidden fixed inset-0 z-50 flex flex-col items-center justify-center select-none cursor-pointer completion-free-overlay px-4">
+  <div id="completionOverlay" data-testid="completion-free-overlay" style="backdrop-filter: blur(5px) brightness(0.6); -webkit-backdrop-filter: blur(5px) brightness(0.6);" class="hidden fixed inset-0 z-[60] flex flex-col items-center justify-center select-none cursor-pointer completion-free-overlay px-4">
     <!-- Free-floating Bouncing/Igniting Fire & Scattering Gold Stars/Particles (NO card background or border box) -->
     <div class="relative flex items-center justify-center mb-3 pointer-events-none">
       <span class="completion-gold-particle text-amber-300 text-2xl" style="--tx: -74px; --ty: -66px; --rot: -35deg; animation-delay: 0.02s;">✨</span>
@@ -1797,7 +1800,7 @@
   </div>
 
   <!-- ================= FADHEELATH SHARE IMAGE PREVIEW MODAL ================= -->
-  <div id="fadheelathModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-xs p-0 sm:p-4">
+  <div id="fadheelathModal" class="hidden fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-xs p-0 sm:p-4">
     <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border border-amber-500/50 space-y-3.5 max-h-[90vh] overflow-y-auto card-surface">
       <div class="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
         <h3 class="text-sm font-extrabold text-emerald-950 dark:text-amber-300 font-malayalam flex items-center gap-1.5">
@@ -1826,7 +1829,7 @@
   </div>
 
   <!-- ================= CUSTOM TARGET COUNT MODAL ================= -->
-  <div id="customCountModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+  <div id="customCountModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[60] hidden flex items-center justify-center p-4">
     <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 w-full max-w-xs shadow-2xl text-center space-y-4">
       <h3 class="text-base font-semibold text-gray-800 dark:text-gray-100">ലക്ഷ്യം നിശ്ചയിക്കുക (Target Count)</h3>
       <input type="number" id="customTargetInput" min="1" max="9999" class="w-full text-center text-2xl font-bold p-3 border rounded-xl dark:bg-gray-700 dark:text-white dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-emerald-500" value="33" />
@@ -1838,7 +1841,7 @@
   </div>
 
   <!-- ================= ADD CUSTOM THASBEEH MODAL ================= -->
-  <div id="addThasbeehModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+  <div id="addThasbeehModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[60] hidden flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 w-full max-w-sm shadow-2xl space-y-4 border border-emerald-500/30">
       <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-700">
         <h3 class="text-base font-bold text-[#064e3b] dark:text-emerald-300 flex items-center gap-1.5 font-malayalam">
@@ -1908,7 +1911,7 @@
   </div>
 
   <!-- ================= SAFAR & UDHR QUICK-SELECTOR SHEET ================= -->
-  <div id="modeSelectorModal" data-testid="mode-selector-sheet" role="dialog" aria-modal="true" aria-labelledby="modeSelectorTitle" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4">
+  <div id="modeSelectorModal" data-testid="mode-selector-sheet" role="dialog" aria-modal="true" aria-labelledby="modeSelectorTitle" class="hidden fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4">
     <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border border-emerald-500/25 dark:border-slate-800 space-y-3.5 card-surface">
       <div class="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700 mx-auto sm:hidden" aria-hidden="true"></div>
       <div class="flex items-center justify-between pb-2.5 border-b border-slate-100 dark:border-slate-800">
@@ -1975,7 +1978,7 @@
   </div>
 
   <!-- ================= QADA & MUDD SETUP / CALCULATOR MODAL ================= -->
-  <div id="qadaSetupModal" data-testid="qada-setup-modal" role="dialog" aria-modal="true" aria-labelledby="qadaSetupModalTitle" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/65 backdrop-blur-xs p-0 sm:p-4">
+  <div id="qadaSetupModal" data-testid="qada-setup-modal" role="dialog" aria-modal="true" aria-labelledby="qadaSetupModalTitle" class="hidden fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/65 backdrop-blur-xs p-0 sm:p-4">
     <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border border-emerald-500/30 dark:border-slate-800 max-h-[90vh] overflow-y-auto space-y-4 card-surface">
       <!-- Header -->
       <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">

@@ -741,13 +741,23 @@ test('Evening Adhkar use dedicated Evening audio sources with zero Morning track
   assert.ok(html.includes('Calm Natural Dua Voice (ദിക്റുകൾ)'), 'Must preserve Calm Natural Dua Voice player UI');
 });
 
-test('index.html uses compact non-sticky mobile header, edge-to-edge px-2 mobile containers, p-3.5 cards, and max-w-2xl desktop balance', () => {
+test('index.html uses unconditional sticky top-0 z-50 mobile header, overflow-x: clip wrappers, relative z-10 main container, and compact p-3.5 cards', () => {
   const html = generateSingleFileHtml();
 
-  // 1. Compact mobile header: scrolls away naturally on mobile (relative md:sticky), smaller 1.75rem Arabic title, slim h-1.5 progress bar
+  // 1. Unconditional sticky header on mobile/tablet/desktop with opaque emerald background and curved bottom edge
   assert.ok(
-    html.includes('class="relative md:sticky md:top-0 z-30'),
-    'Header must scroll away naturally on mobile and stay sticky only on md:+'
+    html.includes('class="sticky top-0 z-50 bg-[#064e3b]') &&
+      html.includes('rounded-b-3xl shadow-xl'),
+    'Header must have sticky top-0 z-50 unconditionally with opaque bg-[#064e3b] and rounded-b-3xl shadow-xl'
+  );
+  assert.equal(
+    html.includes('md:sticky'),
+    false,
+    'Header must not gate sticky positioning behind md:sticky'
+  );
+  assert.ok(
+    html.includes('overflow-x: clip;') && html.includes('overflow-x-clip'),
+    'Parent wrappers must use overflow-x: clip so position: sticky works reliably on mobile Chrome/Android WebView'
   );
   assert.ok(
     html.includes('font-size: 1.75rem;') && html.includes('@media (min-width: 640px)'),
@@ -758,10 +768,10 @@ test('index.html uses compact non-sticky mobile header, edge-to-edge px-2 mobile
     'Header progress bar must use slim h-1.5 track'
   );
 
-  // 2. Edge-to-edge mobile main container & compact card padding while keeping max-w-2xl mx-auto desktop balance
+  // 2. Content layer locked below header (relative z-10) with edge-to-edge px-2 on mobile and max-w-2xl desktop balance
   assert.ok(
-    html.includes('class="flex-1 max-w-2xl w-full mx-auto px-2 sm:px-4 md:px-6 py-2.5 sm:py-4 md:py-5 space-y-2.5 sm:space-y-4"'),
-    'Main container must use px-2 on mobile and max-w-2xl mx-auto with md:px-6 on larger screens'
+    html.includes('class="relative z-10 flex-1 max-w-2xl w-full mx-auto px-2 sm:px-4 md:px-6 py-2.5 sm:py-4 md:py-5 space-y-2.5 sm:space-y-4"'),
+    'Main container must be relative z-10 with px-2 on mobile and max-w-2xl mx-auto on larger screens'
   );
   assert.ok(
     html.includes('rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border transition-all duration-200 shadow-xs space-y-2 sm:space-y-3 card-surface'),
