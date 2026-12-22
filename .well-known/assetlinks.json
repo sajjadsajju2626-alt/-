@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.binharis.mudawamah",
+      "sha256_cert_fingerprints": [
+        "A3:92:72:A1:A2:4F:27:93:0D:3B:82:C5:89:B6:F9:14:0A:98:8E:42:46:8C:6F:50:17:0D:F6:62:2E:D5:70:B6"
+      ]
+    }
+  }
+]
